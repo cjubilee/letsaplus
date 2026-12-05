@@ -1,0 +1,33 @@
+# Render Blueprint for LetsA+. Render reads this file when you create a Blueprint from your GitHub repo.
+services:
+  - type: worker              # a bot that runs all the time (not a website)
+    name: letsaplus-bot
+    runtime: python
+    plan: starter             # workers have no free plan
+    region: frankfurt         # pick the one closest to your students; it can't be changed later
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py
+    autoDeploy: true          # every push to GitHub redeploys (set to false to deploy by hand)
+    disk:                     # keeps the database safe across restarts and deploys
+      name: letsaplus-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: DB_PATH
+        value: /var/data/letsaplus.db
+      - key: BACKUP_DIR
+        value: /var/data/backups
+      - key: AI_PROVIDERS
+        value: gemini,groq,anthropic
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: TELEGRAM_BOT_TOKEN   # secrets: Render asks you to type these in; they never go in GitHub
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
